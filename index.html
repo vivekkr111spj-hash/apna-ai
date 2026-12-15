@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apna AI - Smart Assistant</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #080d1b;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: linear-gradient(120deg,#4338ca,#9333ea);
+  padding: 20px;
+  text-align: center;
+  font-size: 27px;
+  font-weight: bold;
+}
+
+header small {
+  display: block;
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  padding: 16px;
+}
+
+.welcome {
+  text-align: center;
+  padding: 25px 5px;
+}
+
+.welcome .robot {
+  font-size: 65px;
+}
+
+.welcome h2 {
+  color: #a78bfa;
+  margin: 12px;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.tool {
+  background: #17243a;
+  border: 1px solid #334155;
+  border-radius: 15px;
+  padding: 18px 8px;
+  text-align: center;
+  cursor: pointer;
+  color: white;
+}
+
+.tool span {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 9px;
+}
+
+.tool:active {
+  background: #4338ca;
+}
+
+h3 {
+  margin: 18px 0 12px;
+}
+
+#chat {
+  background: #111c30;
+  border: 1px solid #334155;
+  border-radius: 15px;
+  padding: 14px;
+  min-height: 250px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.msg {
+  padding: 12px;
+  border-radius: 12px;
+  margin: 10px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.bot {
+  background: #263449;
+}
+
+.user {
+  background: #3730a3;
+  margin-left: 25px;
+}
+
+.input-area {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: #17243a;
+  color: white;
+  font-size: 15px;
+}
+
+button {
+  border: none;
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: #6d4aff;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.extra {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.extra button {
+  flex: 1;
+}
+
+#preview {
+  max-width: 100%;
+  max-height: 220px;
+  display: none;
+  margin-top: 12px;
+  border-radius: 12px;
+}
+
+.note {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 18px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🤖 APNA AI
+<small>आपका अपना AI असिस्टेंट</small>
+</header>
+
+<div class="container">
+
+<div class="welcome">
+<div class="robot">🤖</div>
+<h2>नमस्ते दोस्त!</h2>
+<p>मैं Apna AI हूँ। आज मैं आपकी क्या मदद करूँ?</p>
+</div>
+
+<div class="tools">
+
+<div class="tool" onclick="setMode('chat')">
+<span>💬</span>AI Chat
+</div>
+
+<div class="tool" onclick="setMode('image')">
+<span>🎨</span>फोटो बनाओ
+</div>
+
+<div class="tool" onclick="document.getElementById('photo').click()">
+<span>📸</span>फोटो अपलोड
+</div>
+
+<div class="tool" onclick="setMode('coding')">
+<span>💻</span>Coding AI
+</div>
+
+<div class="tool" onclick="startVoice()">
+<span>🎤</span>Voice Assistant
+</div>
+
+<div class="tool" onclick="setMode('hindi')">
+<span>🇮🇳</span>हिंदी AI
+</div>
+
+</div>
+
+<h3>💬 Apna AI Chat</h3>
+
+<div id="chat">
+<div class="msg bot">
+🤖 नमस्ते! आपका स्वागत है। अपना सवाल लिखिए।
+</div>
+</div>
+
+<input type="file" id="photo" accept="image/*"
+onchange="uploadPhoto(event)" hidden>
+
+<img id="preview" alt="Uploaded photo">
+
+<div class="input-area">
+<input type="text" id="message"
+placeholder="अपना सवाल लिखें..."
+onkeydown="if(event.key==='Enter') sendMessage()">
+
+<button onclick="sendMessage()">Send ➤</button>
+</div>
+
+<div class="extra">
+<button onclick="startVoice()">🎤 बोलें</button>
+<button onclick="speakAnswer()">🔊 सुनें</button>
+<button onclick="clearChat()">🗑️ साफ करें</button>
+</div>
+
+<p class="note">
+ध्यान दें: यह शुरुआती वेबसाइट इंटरफेस है।
+असली AI जवाब, फोटो बनाने और फोटो समझने के लिए
+सुरक्षित Backend और AI API जोड़ना बाकी है।
+</p>
+
+</div>
+
+<footer>
+❤️ Made with Love | APNA AI
+</footer>
+
+<script>
+
+let mode = "chat";
+let lastAnswer = "";
+
+function addMessage(text,type) {
+  const chat = document.getElementById("chat");
+  const div = document.createElement("div");
+
+  div.className = "msg " + type;
+  div.textContent = text;
+
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function setMode(value) {
+  mode = value;
+
+  const names = {
+    chat: "AI Chat चालू है।",
+    image: "फोटो बनाने का मोड चुना गया।",
+    coding: "Coding Mode चालू है।",
+    hindi: "हिंदी AI Mode चालू है।"
+  };
+
+  addMessage("🤖 " + names[value], "bot");
+}
+
+async function sendMessage() {
+
+  const input = document.getElementById("message");
+  const message = input.value.trim();
+
+  if(!message) return;
+
+  addMessage("👤 आप: " + message,"user");
+  input.value = "";
+
+  const loading = document.createElement("div");
+  loading.className = "msg bot";
+  loading.textContent = "⏳ जवाब आ रहा है...";
+  document.getElementById("chat").appendChild(loading);
+
+  try {
+
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message,
+        mode: mode
+      })
+    });
+
+    if(!response.ok) {
+      throw new Error("AI server not connected");
+    }
+
+    const data = await response.json();
+    loading.remove();
+
+    lastAnswer = data.reply || "जवाब नहीं मिला।";
+    addMessage("🤖 Apna AI: " + lastAnswer,"bot");
+
+  } catch(error) {
+
+    loading.remove();
+
+    lastAnswer =
+      "अभी मेरा AI सर्वर कनेक्ट नहीं है। Backend और AI API जोड़ने के बाद मैं आपके सवालों का जवाब दे सकूँगा।";
+
+    addMessage("🤖 Apna AI: " + lastAnswer,"bot");
+  }
+}
+
+function uploadPhoto(event) {
+
+  const file = event.target.files[0];
+
+  if(!file) return;
+
+  if(!file.type.startsWith("image/")) {
+    alert("कृपया फोटो चुनें।");
+    return;
+  }
+
+  const preview = document.getElementById("preview");
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+
+  addMessage(
+    "📸 आपकी फोटो अपलोड हुई है। फोटो समझने के लिए Vision AI कनेक्शन जोड़ना बाकी है।",
+    "bot"
+  );
+}
+
+function startVoice() {
+
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if(!Recognition) {
+    alert("आपके ब्राउज़र में Voice Recognition उपलब्ध नहीं है।");
+    return;
+  }
+
+  const recognition = new Recognition();
+
+  recognition.lang = "hi-IN";
+
+  recognition.onresult = function(event) {
+    document.getElementById("message").value =
+      event.results[0][0].transcript;
+  };
+
+  recognition.start();
+}
+
+function speakAnswer() {
+
+  if(!lastAnswer) {
+    alert("पहले जवाब प्राप्त करें।");
+    return;
+  }
+
+  if(!window.speechSynthesis) {
+    alert("Voice सुविधा उपलब्ध नहीं है।");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(lastAnswer);
+  speech.lang = "hi-IN";
+
+  speechSynthesis.speak(speech);
+}
+
+function clearChat() {
+  document.getElementById("chat").innerHTML = "";
+  lastAnswer = "";
+}
+
+</script>
+
+</body>
+</html>
